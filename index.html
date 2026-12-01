@@ -240,6 +240,7 @@ body.theme-dec { background: #f6ccd6; }
       البيانات التفصيلية لهذا الشهر لم تُضف بعد.
     </div>
     <div class="legend" id="legend"></div>
+    <div id="weekly-events" hidden></div>
   </div>
   <div class="archive-section">
     <div class="archive-col future">
@@ -270,6 +271,8 @@ const PROGRAMS = {
   tahseeli: { name:'التحصيلي',         bg:'#c0e2c7', fg:'#254f33' },
   qiflna:   { name:'قفلنا القدرات',    bg:'#c0e2c7', fg:'#254f33' },
   ai:       { name:'مهارات AI',         bg:'#d4c9ee', fg:'#3e2d78' },
+  ai2:      { name:'مهارات AI - النسخة الثانية', bg:'#d4c9ee', fg:'#3e2d78' },
+  ai3:      { name:'مهارات AI - النسخة الثالثة', bg:'#d4c9ee', fg:'#3e2d78' },
   tamkeen:  { name:'قيادة وتمكين 30 أم', bg:'#dadde3', fg:'#2d3448' },
   fikr:     { name:'هندسة التفكير',    bg:'#f5dda3', fg:'#4a3516' },
   qurnas:   { name:'أكاديمية قرناس',  bg:'#f5ceaa', fg:'#5a311a' },
@@ -700,7 +703,30 @@ const MONTHS = [
     numDays: 31,
     theme: 'dec',
     hijri: {1:'٢٢|جمادى الآخرة',2:'٢٣',3:'٢٤',4:'٢٥',5:'٢٦',6:'٢٧',7:'٢٨',8:'٢٩',9:'٣٠',10:'١|رجب',11:'٢',12:'٣',13:'٤',14:'٥',15:'٦',16:'٧',17:'٨',18:'٩',19:'١٠',20:'١١',21:'١٢',22:'١٣',23:'١٤',24:'١٥',25:'١٦',26:'١٧',27:'١٨',28:'١٩',29:'٢٠',30:'٢١',31:'٢٢'},
-    data: {}, eid: {}
+    data: {
+      1: [{ p:"tawzeef6", topic:"ChatGPT: من الأساسيات إلى الاستخدام المهني", action:"التنفيذ", trainer:"وجدان العنزي", mode:"حضوري مساء", supervisor:"منار", venue:"الجمعية" }],
+      2: [{ p:"ai", topic:"", action:"التنفيذ", trainer:"سلطان", mode:"عن بعد", supervisor:"لين", venue:"" },
+          { p:"tawzeef6", topic:"هندسة التلقين: من السؤال إلى النتائج الاحترافية", action:"التنفيذ", trainer:"وجدان العنزي", mode:"حضوري مساء", supervisor:"حلا", venue:"الجمعية" }],
+      6: [{ p:"volunteer", topic:"", action:"التنفيذ", trainer:"", mode:"حضوري مساء", supervisor:"", venue:"الجمعية" },
+          { p:"tawzeef5", topic:"ادارة المشاريع", action:"التنفيذ", trainer:"م. صالح الشلوي", mode:"حضوري مساء", supervisor:"", venue:"الجمعية" }],
+      7: [{ p:"ai3", topic:"", action:"إعلان", trainer:"", mode:"عن بعد", supervisor:"لين", venue:"" },
+          { p:"tawzeef5", topic:"ادارة المشاريع", action:"التنفيذ", trainer:"م. صالح الشلوي", mode:"حضوري مساء", supervisor:"", venue:"الجمعية" }],
+      9: [{ p:"ai2", topic:"أبتكر بالـAI", action:"التنفيذ", trainer:"وجدان العنزي", mode:"حضوري مساء", supervisor:"", venue:"الجمعية" }],
+      13: [{ p:"tawzeef5", topic:"عرض تقارير المشاريع", action:"التنفيذ", trainer:"وجدان العنزي", mode:"عن بعد", supervisor:"", venue:"" }],
+      14: [{ p:"tawzeef5", topic:"الذكاء العاطفي وإدارة الذات", action:"التنفيذ", trainer:"", mode:"", supervisor:"", venue:"" }],
+      15: [{ p:"tawzeef6", topic:"التفكير التصميمي", action:"التنفيذ", trainer:"", mode:"حضوري مساء", supervisor:"", venue:"الجمعية" }],
+      16: [{ p:"tawzeef6", topic:"التفكير التصميمي", action:"التنفيذ", trainer:"", mode:"حضوري مساء", supervisor:"", venue:"الجمعية" }],
+      20: [{ p:"tawzeef5", topic:"التفكير التصميمي", action:"التنفيذ", trainer:"", mode:"", supervisor:"", venue:"" }],
+      21: [{ p:"tawzeef5", topic:"التفكير التصميمي", action:"التنفيذ", trainer:"", mode:"", supervisor:"", venue:"" }],
+      22: [{ p:"tawzeef6", topic:"إدارة المشاريع", action:"التنفيذ", trainer:"", mode:"حضوري مساء", supervisor:"", venue:"الجمعية" }],
+      23: [{ p:"tawzeef6", topic:"إدارة المشاريع", action:"التنفيذ", trainer:"", mode:"حضوري مساء", supervisor:"", venue:"الجمعية" }],
+      27: [{ p:"tawzeef5", topic:"", action:"التنفيذ", trainer:"", mode:"", supervisor:"", venue:"" }],
+      28: [{ p:"tawzeef5", topic:"", action:"التنفيذ", trainer:"", mode:"", supervisor:"", venue:"" }],
+      29: [{ p:"tawzeef6", topic:"مهارات الالقاء", action:"التنفيذ", trainer:"", mode:"حضوري مساء", supervisor:"", venue:"الجمعية" }],
+      30: [{ p:"tawzeef6", topic:"مهارات الالقاء", action:"التنفيذ", trainer:"", mode:"حضوري مساء", supervisor:"", venue:"الجمعية" }],
+    },
+    weekly: [{ p:"tawzeef6", topic:"جلسات ارشاد مهنية", action:"التنفيذ", trainer:"", mode:"عن بعد", supervisor:"", venue:"" }],
+    eid: {}
   }
 ];
 
@@ -759,7 +785,7 @@ function renderMonth(idx){
         const b = document.createElement('span');
         b.className='badge';
         if(ev.p === 'national') b.classList.add('national-badge');
-        if(ev.p === 'tiflCelebration') b.classList.add('wrap-badge');
+        if(['tiflCelebration', 'ai2', 'ai3'].includes(ev.p)) b.classList.add('wrap-badge');
         b.style.background = pr.bg;
         b.style.color = pr.fg;
         b.textContent = badgeText(ev);
@@ -785,6 +811,18 @@ function renderMonth(idx){
   }
   document.getElementById('empty-note').style.display = (!hasEvents && !hasEid) ? 'block' : 'none';
   renderLegend(m);
+  const weekly = document.getElementById('weekly-events');
+  weekly.replaceChildren();
+  weekly.hidden = !m.weekly?.length;
+  if(m.weekly?.length){
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'badge wrap-badge';
+    button.style.cssText = 'margin-top:12px;border:0;background:#b6e4e8;color:#1f4e55';
+    button.textContent = 'طوال الاسبوع: جلسات ارشاد مهنية';
+    button.addEventListener('click', () => openModal(idx, null, m.weekly));
+    weekly.appendChild(button);
+  }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -850,7 +888,8 @@ function openModal(monthIdx, day, events){
   const d = new Date(m.year, m.jsMonth, day);
   const hijStr = m.hijri[day] ? m.hijri[day].split('|')[0] : '';
   document.getElementById('modal-date').textContent =
-    `${ARABIC_DAYS[d.getDay()]} · ${day} ${m.name} ${m.year}${hijStr ? ' · ' + hijStr + ' هـ' : ''}`;
+    day === null ? `طوال الاسبوع · ${m.name} ${m.year}`
+      : `${ARABIC_DAYS[d.getDay()]} · ${day} ${m.name} ${m.year}${hijStr ? ' · ' + hijStr + ' هـ' : ''}`;
   let html='';
   events.forEach(ev=>{
     const pr=PROGRAMS[ev.p] || PROGRAMS.tawzeef;
