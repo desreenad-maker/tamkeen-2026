@@ -7,6 +7,7 @@ const MONTH_CONFIG = {
   8: { name: 'سبتمبر', gid: '850342778' },
   9: { name: 'أكتوبر', gid: '1102473470' },
   10: { name: 'نوفمبر', gid: '' },
+  11: { name: 'ديسمبر' },
 };
 
 function argValue(name){
@@ -109,7 +110,8 @@ function getDayFromDateCell(row, monthIndex, monthName){
   const formatted = cleanText(cell?.f || '');
   const dateMatch = raw.match(new RegExp(`Date\\(2026,${monthIndex},(\\d+)\\)`));
   if(dateMatch) return Number(dateMatch[1]);
-  const textMatch = formatted.match(new RegExp(`(\\d{1,2})\\s*-\\s*${monthName}`));
+  if(monthIndex === 11 && normalizeArabic(formatted) === 'طوالالاسبوع') return 'طوال الاسبوع';
+  const textMatch = formatted.match(new RegExp(`(\\d{1,2})\\s*-?\\s*${monthName}`));
   return textMatch ? Number(textMatch[1]) : null;
 }
 
@@ -124,6 +126,8 @@ function programKey(programName){
   if(key.includes('قناديل')) return 'qanadeel';
   if(key.includes('قفلناالقدرات')) return 'qiflna';
   if(key.includes('تحصيلي') || key.includes('القدرات')) return 'tahseeli';
+  if(key === 'مهاراتai-النسخهالثانيه') return 'ai2';
+  if(key === 'مهاراتai-النسخهالثالثه') return 'ai3';
   if(key.includes('مهاراتai') || key.includes('مهاراتالai') || key.includes('مهاراتالـai')) return 'ai';
   if(key.includes('هندسهالتفكير')) return 'fikr';
   if(key.includes('قرناس')) return 'qurnas';
@@ -182,7 +186,7 @@ function eventSignature(event){
 
 function eventLabel(event, programs, monthName){
   const program = programs[event.p]?.name || event.p || 'برنامج غير معروف';
-  return `${event.day} ${monthName}: ${program}${event.topic ? ` - ${event.topic}` : ''}`;
+  return `${event.rowNumber ? `صف ${event.rowNumber} · ` : ''}${event.day} ${monthName}: ${program}${event.topic ? ` - ${event.topic}` : ''}`;
 }
 
 function parseSheetRows(table, programs, monthIndex, monthName){
@@ -212,6 +216,10 @@ function parseSheetRows(table, programs, monthIndex, monthName){
     }
 
     if(!usefulFields(rowData)) return;
+    if(monthIndex === 11 && !explicitDay){
+      errors.push(`صف ${rowNumber}: تاريخ ديسمبر غير محدد.`);
+      return;
+    }
 
     if(monthIndex === 8 && normalizeArabic(rowData.action) === 'بوست' && normalizeArabic(rowData.supervisor).includes('دره')){
       expected.push({
@@ -309,6 +317,9 @@ function calendarEventsForMonth(month){
       });
     });
   });
+  for(const event of month.weekly || []){
+    events.push({ ...event, day: 'طوال الاسبوع' });
+  }
   return events;
 }
 
@@ -361,6 +372,7 @@ async function main(){
   if(sheetPath){
     rawSheet = fs.readFileSync(path.resolve(projectRoot, sheetPath), 'utf8');
   } else if(fetchSheet) {
+    if(monthIndex === 11) throw new Error('استخدمي --sheet مع صفوف ديسمبر المعتمدة.');
     const response = await fetch(sheetUrl);
     if(!response.ok) throw new Error(`تعذر تحميل الشيت: ${response.status}`);
     rawSheet = await response.text();
